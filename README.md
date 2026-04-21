@@ -1,3 +1,5 @@
+<img width="3584" height="1184" alt="image" src="https://github.com/user-attachments/assets/1cbefb82-314b-4120-992b-4054370938dc" />
+
 # 👻 Genguru
 
 **An AI-powered tutorial agent that guides anyone from zero to a live meme coin on BNB Chain — without leaving the app.**
