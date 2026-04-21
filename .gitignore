@@ -1,0 +1,73 @@
+# ──────────────────────────────────────────────────────────────────────────────
+# GenGuru – .gitignore
+# ──────────────────────────────────────────────────────────────────────────────
+
+# ── Secrets ──────────────────────────────────────────────────────────────────
+.env
+.env.local
+.env.*.local
+frontend/.env
+frontend/.env.local
+mobile-app/.env
+mobile-app/.env.local
+
+# ── Python ───────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.pyd
+.Python
+develop-eggs/
+downloads/
+eggs/
+.eggs/
+.venv/
+venv/
+ENV/
+*.egg-info/
+*.egg
+
+# ── Node / JavaScript ─────────────────────────────────────────────────────────
+node_modules/
+frontend/node_modules/
+mobile-app/node_modules/
+dist/
+frontend/dist/
+mobile-app/dist/
+*.local
+
+# ── Vite cache ────────────────────────────────────────────────────────────────
+.vite/
+frontend/.vite/
+mobile-app/.vite/
+
+# ── Vercel ────────────────────────────────────────────────────────────────────
+# .vercel/ contains project IDs tied to the original owner's account.
+# Run `vercel link` to create your own project.
+.vercel/
+.vercel
+
+# ── Capacitor / Android build artifacts ──────────────────────────────────────
+mobile-app/android/app/build/
+mobile-app/android/.gradle/
+mobile-app/android/local.properties
+*.apk
+*.aab
+*.keystore
+*.jks
+
+# ── OS / Editor ───────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.idea/
+.vscode/settings.json
+*.zip
+
+# ── Logs ─────────────────────────────────────────────────────────────────────
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*

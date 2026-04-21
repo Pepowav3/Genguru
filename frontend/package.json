@@ -1,0 +1,19 @@
+{
+  "name": "meme-coach-frontend",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "ethers": "^6.16.0",
+    "pixi.js": "^6.5.10"
+  },
+  "devDependencies": {
+    "pixi-live2d-display": "^0.4.0",
+    "typescript": "^5.9.3",
+    "vite": "^8.0.1"
+  }
+}

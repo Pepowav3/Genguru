@@ -1,0 +1,1569 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Genguru</title>
+    <link rel="icon" type="image/png" href="/logo2.png" />
+    <script src="/live2dcubismcore.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+    <style>
+      @font-face {
+        font-family: 'Ketchum';
+        src: url('/fonts/Ketchum.otf') format('opentype');
+        font-weight: normal;
+        font-style: normal;
+      }
+
+      /* ── Landing overlay ── */
+      #landing {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        background: #07000f;
+        font-family: 'Syne', sans-serif;
+        overflow-y: auto;
+        overflow-x: hidden;
+      }
+
+      /* Hero inside landing */
+      #landing-hero {
+        display: flex;
+        align-items: stretch;
+        min-height: 100vh;
+        position: relative;
+      }
+
+      /* Stars bg canvas */
+      #landing-stars {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      #landing-hero {
+        position: relative;
+      }
+
+      /* Ambient glows */
+      #landing-glow-left {
+        position: absolute;
+        width: 600px; height: 600px;
+        top: -100px; left: -100px;
+        background: radial-gradient(ellipse, rgba(124,58,237,0.18) 0%, transparent 65%);
+        pointer-events: none;
+      }
+      #landing-glow-right {
+        position: absolute;
+        width: 700px; height: 700px;
+        bottom: -150px; right: -100px;
+        background: radial-gradient(ellipse, rgba(232,121,249,0.12) 0%, transparent 65%);
+        pointer-events: none;
+      }
+
+      /* ── Particles ── */
+      .lp-particle {
+        position: absolute;
+        border-radius: 50%;
+        background: rgba(168,85,247,0.35);
+        animation: lpFloat linear infinite;
+        pointer-events: none;
+      }
+      @keyframes lpFloat {
+        0%   { transform: translateY(0) scale(1);   opacity: 0; }
+        10%  { opacity: 1; }
+        90%  { opacity: 0.6; }
+        100% { transform: translateY(-100vh) scale(0.5); opacity: 0; }
+      }
+
+      /* ── Hero ── */
+      #landing-hero {
+        display: grid;
+        grid-template-columns: 55% 45%;
+        min-height: 100vh;
+        position: relative;
+      }
+
+      /* ── Navbar ── */
+      #lp-nav {
+        position: absolute;
+        top: 0; left: 0; right: 0;
+        z-index: 10;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 24px 60px;
+        border-bottom: 1px solid rgba(168,85,247,0.08);
+        background: rgba(7,0,15,0.6);
+        backdrop-filter: blur(12px);
+      }
+      #lp-nav-logo {
+        font-size: 20px;
+        font-weight: 800;
+        letter-spacing: 4px;
+        background: linear-gradient(135deg, #e879f9, #a855f7);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+      #lp-nav-links {
+        display: flex;
+        gap: 32px;
+        align-items: center;
+      }
+      .lp-nav-link {
+        font-size: 12px;
+        letter-spacing: 2px;
+        color: rgba(255,255,255,0.4);
+        text-transform: uppercase;
+        text-decoration: none;
+        transition: color 0.2s;
+        cursor: pointer;
+      }
+      .lp-nav-link:hover { color: #c084fc; }
+      #lp-nav-cta {
+        padding: 9px 22px;
+        border-radius: 8px;
+        border: 1px solid rgba(168,85,247,0.4);
+        background: rgba(168,85,247,0.1);
+        color: #e879f9;
+        font-family: 'Syne', sans-serif;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+      #lp-nav-cta:hover { background: rgba(168,85,247,0.2); border-color: #e879f9; }
+
+      /* ── Lang switch ── */
+      #lp-nav-left {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+      #lp-lang-switch {
+        display: flex;
+        gap: 4px;
+        align-items: center;
+      }
+      .lang-btn {
+        background: rgba(168,85,247,0.08);
+        border: 1px solid rgba(168,85,247,0.25);
+        border-radius: 6px;
+        padding: 4px 10px;
+        font-size: 12px;
+        font-family: 'Syne', sans-serif;
+        font-weight: 700;
+        letter-spacing: 1px;
+        color: rgba(255,255,255,0.6);
+        cursor: pointer;
+        transition: all 0.2s;
+        line-height: 1.4;
+      }
+      .lang-btn.active { background: rgba(168,85,247,0.25); border-color: #a855f7; color: #e879f9; }
+      .lang-btn:hover { border-color: #a855f7; color: #fff; }
+
+      /* ── Left panel ── */
+      #landing-left {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 140px 60px 80px 80px;
+      }
+
+      .lp-eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 11px;
+        letter-spacing: 3px;
+        color: #a855f7;
+        text-transform: uppercase;
+        margin-bottom: 24px;
+        padding: 6px 14px;
+        border: 1px solid rgba(168,85,247,0.25);
+        border-radius: 99px;
+        background: rgba(168,85,247,0.07);
+        width: fit-content;
+      }
+      .lp-eyebrow::before {
+        content: '';
+        width: 6px; height: 6px;
+        border-radius: 50%;
+        background: #a855f7;
+        animation: blink 2s ease-in-out infinite;
+      }
+      @keyframes blink {
+        0%,100% { opacity: 1; } 50% { opacity: 0.2; }
+      }
+
+      .lp-title {
+        font-family: 'Ketchum', 'Syne', sans-serif;
+        font-size: 120px;
+        font-weight: normal;
+        line-height: 0.95;
+        padding-left: 6px;
+        margin-bottom: 24px;
+        background: linear-gradient(135deg, #ffffff 0%, #e879f9 50%, #a855f7 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .lp-tagline {
+        font-size: 22px;
+        font-weight: 700;
+        color: rgba(255,255,255,0.6);
+        margin-bottom: 20px;
+        line-height: 1.4;
+        max-width: 420px;
+      }
+
+      .lp-desc {
+        font-size: 15px;
+        line-height: 1.8;
+        color: rgba(255,255,255,0.38);
+        margin-bottom: 36px;
+        max-width: 400px;
+        font-family: 'Space Mono', monospace;
+      }
+
+      /* Stats row */
+      .lp-stats {
+        display: flex;
+        gap: 36px;
+        margin-bottom: 40px;
+        padding-bottom: 36px;
+        border-bottom: 1px solid rgba(255,255,255,0.06);
+      }
+      .lp-stat-num {
+        font-family: 'Ketchum', 'Syne', sans-serif;
+        font-size: 28px;
+        font-weight: normal;
+        background: linear-gradient(135deg, #e879f9, #a855f7);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        line-height: 1;
+        margin-bottom: 4px;
+      }
+      .lp-stat-label {
+        font-size: 11px;
+        color: rgba(255,255,255,0.3);
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        font-family: 'Space Mono', monospace;
+      }
+
+      /* CTA row */
+      .lp-cta-row {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        margin-bottom: 40px;
+      }
+
+      #landing-enter {
+        padding: 15px 36px;
+        border-radius: 12px;
+        border: 1px solid rgba(168,85,247,0.5);
+        background: linear-gradient(135deg, #7c3aed, #a855f7);
+        color: #fff;
+        font-family: 'Syne', sans-serif;
+        font-size: 16px;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        cursor: pointer;
+        transition: all 0.2s;
+        box-shadow: 0 8px 32px rgba(124,58,237,0.4);
+      }
+      #landing-enter:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 40px rgba(124,58,237,0.6);
+      }
+      #landing-enter:active { transform: translateY(0); }
+
+      .lp-gplay {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 14px 20px;
+        border-radius: 12px;
+        background: rgba(255,255,255,0.04);
+        border: 1px solid rgba(255,255,255,0.1);
+        text-decoration: none;
+        transition: all 0.2s;
+        cursor: pointer;
+      }
+      .lp-gplay:hover { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.2); }
+      .lp-gplay-icon { width: 24px; height: 24px; flex-shrink: 0; }
+      .lp-gplay-text { display: flex; flex-direction: column; line-height: 1.2; }
+      .lp-gplay-sub { font-size: 9px; color: rgba(255,255,255,0.4); letter-spacing: 0.5px; }
+      .lp-gplay-name { font-size: 14px; font-weight: 700; color: rgba(255,255,255,0.85); }
+
+      .lp-built-on {
+        font-size: 11px;
+        letter-spacing: 2px;
+        color: rgba(255,255,255,0.18);
+        text-transform: uppercase;
+        font-family: 'Space Mono', monospace;
+      }
+      .lp-built-on span { color: rgba(168,85,247,0.45); }
+
+      /* ── Right panel ── */
+      #landing-right {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+      }
+
+      #landing-model-glow {
+        position: absolute;
+        bottom: -80px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 500px;
+        height: 500px;
+        background: radial-gradient(ellipse at center, rgba(168,85,247,0.22) 0%, rgba(124,58,237,0.1) 40%, transparent 70%);
+        pointer-events: none;
+        animation: glowPulse 3s ease-in-out infinite;
+      }
+      @keyframes glowPulse {
+        0%, 100% { opacity: 0.7; transform: translateX(-50%) scale(1); }
+        50%       { opacity: 1;   transform: translateX(-50%) scale(1.08); }
+      }
+
+      #landing-logo-img {
+        position: relative;
+        z-index: 2;
+        width: 65%;
+        max-width: 360px;
+        height: auto;
+        object-fit: contain;
+        filter: drop-shadow(0 0 60px rgba(168,85,247,0.4));
+        animation: logoFloat 4s ease-in-out infinite;
+      }
+      @keyframes logoFloat {
+        0%, 100% { transform: translateY(0); }
+        50%       { transform: translateY(-16px); }
+      }
+
+      /* ══ TESTER MODAL ════════════════════════════════════════════════════ */
+      #tester-modal {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 99999;
+        background: rgba(0,0,0,0.75);
+        backdrop-filter: blur(8px);
+        align-items: center;
+        justify-content: center;
+      }
+      #tester-modal.open { display: flex; }
+
+      #tester-modal-box {
+        position: relative;
+        background: #0d0018;
+        border: 1px solid rgba(168,85,247,0.3);
+        border-radius: 24px;
+        width: 90%;
+        max-width: 780px;
+        box-shadow: 0 0 80px rgba(124,58,237,0.25), 0 40px 80px rgba(0,0,0,0.6);
+        overflow: hidden;
+        animation: modalIn 0.35s cubic-bezier(0.34,1.56,0.64,1);
+      }
+      @keyframes modalIn {
+        from { opacity: 0; transform: scale(0.88); }
+        to   { opacity: 1; transform: scale(1); }
+      }
+
+      #tester-modal-close {
+        position: absolute;
+        top: 16px; right: 20px;
+        background: none;
+        border: none;
+        color: rgba(255,255,255,0.3);
+        font-size: 18px;
+        cursor: pointer;
+        z-index: 2;
+        transition: color 0.2s;
+      }
+      #tester-modal-close:hover { color: #fff; }
+
+      #tester-modal-inner {
+        display: grid;
+        grid-template-columns: 280px 1fr;
+      }
+
+      #tester-live2d {
+        display: block;
+        width: 280px;
+        height: 360px;
+        background: transparent;
+      }
+
+      #tester-modal-content {
+        padding: 44px 40px 40px 24px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+
+      #tester-modal-badge {
+        display: inline-block;
+        font-size: 10px;
+        letter-spacing: 3px;
+        color: #a855f7;
+        border: 1px solid rgba(168,85,247,0.3);
+        background: rgba(168,85,247,0.08);
+        padding: 5px 12px;
+        border-radius: 99px;
+        margin-bottom: 20px;
+        width: fit-content;
+      }
+
+      #tester-modal-title {
+        font-size: 30px;
+        font-weight: 800;
+        color: #fff;
+        line-height: 1.2;
+        margin-bottom: 16px;
+      }
+      #tester-modal-title span {
+        background: linear-gradient(135deg, #e879f9, #a855f7);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      #tester-modal-desc {
+        font-size: 14px;
+        line-height: 1.8;
+        color: rgba(255,255,255,0.45);
+        font-family: 'Space Mono', monospace;
+        margin-bottom: 24px;
+      }
+
+      #tester-modal-progress { margin-bottom: 28px; }
+      #tester-modal-progress-label {
+        display: flex;
+        justify-content: space-between;
+        font-size: 11px;
+        color: rgba(255,255,255,0.3);
+        font-family: 'Space Mono', monospace;
+        letter-spacing: 1px;
+        margin-bottom: 8px;
+      }
+      #tester-count { color: #c084fc; }
+      #tester-modal-track {
+        height: 6px;
+        background: rgba(255,255,255,0.07);
+        border-radius: 99px;
+        overflow: hidden;
+      }
+      #tester-modal-fill {
+        height: 100%;
+        width: 66%;
+        background: linear-gradient(90deg, #7c3aed, #e879f9);
+        border-radius: 99px;
+      }
+
+      #tester-modal-cta {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 13px 28px;
+        border-radius: 12px;
+        background: #000;
+        border: 1px solid rgba(255,255,255,0.15);
+        color: #fff;
+        font-family: 'Syne', sans-serif;
+        font-size: 15px;
+        font-weight: 700;
+        text-decoration: none;
+        margin-bottom: 12px;
+        transition: all 0.2s;
+        box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+        width: fit-content;
+      }
+      #tester-modal-cta:hover { background: #111; border-color: rgba(255,255,255,0.3); transform: translateY(-2px); }
+      #tester-modal-cta svg { flex-shrink: 0; }
+
+      #tester-modal-sub {
+        font-size: 11px;
+        color: rgba(255,255,255,0.2);
+        font-family: 'Space Mono', monospace;
+        margin-top: 4px;
+      }
+
+      /* ══ SECTIONS BELOW HERO ══════════════════════════════════════════════ */
+
+      .ls-section {
+        position: relative;
+        padding: 100px 0;
+        border-top: 1px solid rgba(168,85,247,0.1);
+      }
+
+      .ls-container {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 0 48px;
+      }
+
+      .ls-center { text-align: center; }
+
+      .ls-label {
+        font-size: 11px;
+        letter-spacing: 4px;
+        color: #a855f7;
+        text-transform: uppercase;
+        margin-bottom: 16px;
+        opacity: 0.8;
+      }
+      .ls-center-label { text-align: center; }
+
+      .ls-h2 {
+        font-family: 'Ketchum', 'Syne', sans-serif;
+        font-size: 52px;
+        font-weight: normal;
+        color: #fff;
+        line-height: 1.1;
+        margin-bottom: 28px;
+      }
+      .ls-h2--center { text-align: center; }
+
+      .ls-grad {
+        background: linear-gradient(135deg, #e879f9 0%, #a855f7 50%, #7c3aed 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .ls-body {
+        font-size: 17px;
+        line-height: 1.8;
+        color: rgba(255,255,255,0.55);
+        margin-bottom: 20px;
+        font-family: 'Space Mono', monospace;
+        max-width: 580px;
+      }
+      .ls-body--center { margin-left: auto; margin-right: auto; text-align: center; }
+      .ls-body--small { font-size: 14px; margin-top: 12px; }
+
+      /* ── Problem section ── */
+      .ls-problem-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 80px;
+        align-items: start;
+      }
+
+      .ls-quote {
+        font-size: 16px;
+        font-style: italic;
+        color: #c084fc;
+        border-left: 3px solid #7c3aed;
+        padding-left: 20px;
+        margin-top: 28px;
+        line-height: 1.6;
+        font-family: 'Space Mono', monospace;
+      }
+
+      .ls-problem-cards {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+
+      .ls-pain-card {
+        background: rgba(168,85,247,0.06);
+        border: 1px solid rgba(168,85,247,0.15);
+        border-radius: 16px;
+        padding: 24px;
+        transition: border-color 0.2s;
+      }
+      .ls-pain-card:hover { border-color: rgba(168,85,247,0.35); }
+      .ls-pain-icon { font-size: 28px; margin-bottom: 10px; }
+      .ls-pain-title { font-size: 15px; font-weight: 700; color: #fff; margin-bottom: 8px; }
+      .ls-pain-desc { font-size: 13px; color: rgba(255,255,255,0.45); line-height: 1.6; font-family: 'Space Mono', monospace; }
+
+      /* ── Solution / video ── */
+      .ls-solution { background: rgba(124,58,237,0.04); }
+      .ls-solution-grid {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 80px;
+        align-items: center;
+      }
+
+      .ls-video-wrap {
+        position: relative;
+        border-radius: 20px;
+        overflow: hidden;
+        border: 1px solid rgba(168,85,247,0.25);
+        box-shadow: 0 0 80px rgba(124,58,237,0.2);
+        width: 200px;
+        flex-shrink: 0;
+      }
+
+      .ls-video {
+        width: 100%;
+        display: block;
+        border-radius: 20px;
+      }
+
+      .ls-video-glow {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(to bottom, transparent 60%, rgba(7,0,15,0.8) 100%);
+        pointer-events: none;
+      }
+
+      /* ── Steps ── */
+      .ls-steps {
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        gap: 0;
+        margin-top: 60px;
+      }
+
+      .ls-step {
+        flex: 1;
+        text-align: center;
+        padding: 0 32px;
+      }
+
+      .ls-step-num {
+        font-size: 11px;
+        letter-spacing: 3px;
+        color: #7c3aed;
+        margin-bottom: 16px;
+        font-family: 'Space Mono', monospace;
+      }
+
+      .ls-step-icon { font-size: 40px; margin-bottom: 16px; }
+
+      .ls-step-title {
+        font-size: 20px;
+        font-weight: 700;
+        color: #fff;
+        margin-bottom: 12px;
+      }
+
+      .ls-step-desc {
+        font-size: 14px;
+        color: rgba(255,255,255,0.45);
+        line-height: 1.7;
+        font-family: 'Space Mono', monospace;
+      }
+
+      .ls-step-arrow {
+        font-size: 28px;
+        color: rgba(168,85,247,0.3);
+        padding-top: 56px;
+        flex-shrink: 0;
+      }
+
+      /* ── Levels ── */
+      .ls-levels-section { background: rgba(124,58,237,0.03); }
+
+      .ls-levels {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 24px;
+        margin-top: 56px;
+      }
+
+      .ls-level {
+        border-radius: 20px;
+        padding: 32px 28px;
+        border: 1px solid rgba(168,85,247,0.15);
+        background: rgba(168,85,247,0.05);
+        transition: transform 0.2s, border-color 0.2s;
+      }
+      .ls-level:hover { transform: translateY(-4px); border-color: rgba(168,85,247,0.35); }
+
+      .ls-level--beginner { border-top: 3px solid #34d399; }
+      .ls-level--inter    { border-top: 3px solid #a855f7; }
+      .ls-level--adv      { border-top: 3px solid #e879f9; }
+
+      .ls-level-badge {
+        font-size: 10px;
+        letter-spacing: 3px;
+        font-weight: 700;
+        margin-bottom: 16px;
+      }
+      .ls-level--beginner .ls-level-badge { color: #34d399; }
+      .ls-level--inter    .ls-level-badge { color: #a855f7; }
+      .ls-level--adv      .ls-level-badge { color: #e879f9; }
+
+      .ls-level-title {
+        font-size: 20px;
+        font-weight: 700;
+        color: #fff;
+        margin-bottom: 20px;
+        line-height: 1.3;
+      }
+
+      .ls-level-list {
+        list-style: none;
+        padding: 0;
+        margin: 0 0 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .ls-level-list li {
+        font-size: 13px;
+        color: rgba(255,255,255,0.55);
+        font-family: 'Space Mono', monospace;
+        padding-left: 16px;
+        position: relative;
+        line-height: 1.5;
+      }
+      .ls-level-list li::before {
+        content: '›';
+        position: absolute;
+        left: 0;
+        color: #7c3aed;
+      }
+
+      .ls-level-for {
+        font-size: 11px;
+        color: rgba(255,255,255,0.3);
+        font-family: 'Space Mono', monospace;
+        letter-spacing: 0.5px;
+        border-top: 1px solid rgba(255,255,255,0.07);
+        padding-top: 16px;
+      }
+
+      /* ── App CTA ── */
+      .ls-app-section { background: rgba(124,58,237,0.06); }
+
+      .ls-app-badges {
+        display: flex;
+        justify-content: center;
+        gap: 16px;
+        margin: 36px 0 32px;
+      }
+
+      .ls-app-badge-link { display: inline-block; transition: transform 0.2s; }
+      .ls-app-badge-link:hover { transform: translateY(-2px); }
+      .ls-gplay-img { height: 400px; width: auto; }
+
+      .ls-tester-bar {
+        max-width: 360px;
+        margin: 0 auto 36px;
+        text-align: left;
+      }
+      .ls-tester-label {
+        font-size: 11px;
+        letter-spacing: 2px;
+        color: rgba(255,255,255,0.35);
+        margin-bottom: 10px;
+        text-transform: uppercase;
+        font-family: 'Space Mono', monospace;
+      }
+      .ls-tester-track {
+        height: 6px;
+        background: rgba(255,255,255,0.08);
+        border-radius: 99px;
+        overflow: hidden;
+        margin-bottom: 8px;
+      }
+      .ls-tester-fill {
+        height: 100%;
+        width: 66%;
+        background: linear-gradient(90deg, #7c3aed, #e879f9);
+        border-radius: 99px;
+        animation: fillPulse 2s ease-in-out infinite;
+      }
+      @keyframes fillPulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.7; }
+      }
+      .ls-tester-count {
+        font-size: 12px;
+        color: #c084fc;
+        font-family: 'Space Mono', monospace;
+      }
+
+      .ls-web-cta {
+        margin-top: 8px;
+        padding: 14px 40px;
+        border-radius: 12px;
+        border: 1px solid rgba(168,85,247,0.5);
+        background: linear-gradient(135deg, rgba(124,58,237,0.3), rgba(168,85,247,0.15));
+        color: #e879f9;
+        font-family: 'Syne', sans-serif;
+        font-size: 16px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        cursor: pointer;
+        transition: all 0.2s;
+        box-shadow: 0 0 30px rgba(168,85,247,0.15);
+      }
+      .ls-web-cta:hover {
+        border-color: rgba(232,121,249,0.7);
+        box-shadow: 0 0 50px rgba(168,85,247,0.3);
+        transform: translateY(-1px);
+      }
+
+      /* ── Footer ── */
+      .ls-footer {
+        border-top: 1px solid rgba(168,85,247,0.1);
+        padding: 48px;
+        text-align: center;
+      }
+      .ls-footer-logo {
+        font-family: 'Ketchum', 'Syne', sans-serif;
+        font-size: 24px;
+        font-weight: normal;
+        background: linear-gradient(135deg, #e879f9, #7c3aed);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 12px;
+        letter-spacing: 4px;
+      }
+      .ls-footer-sub {
+        font-size: 11px;
+        color: rgba(255,255,255,0.2);
+        letter-spacing: 2px;
+        margin-bottom: 12px;
+        font-family: 'Space Mono', monospace;
+      }
+      .ls-footer-copy {
+        font-size: 11px;
+        color: rgba(255,255,255,0.12);
+        font-family: 'Space Mono', monospace;
+      }
+      .ls-footer-twitter {
+        display: inline-flex; align-items: center; gap: 6px;
+        margin-top: 16px;
+        color: rgba(255,255,255,0.35);
+        font-size: 11px;
+        font-family: 'Space Mono', monospace;
+        letter-spacing: 1px;
+        text-decoration: none;
+        transition: color 0.2s;
+      }
+      .ls-footer-twitter:hover { color: rgba(255,255,255,0.8); }
+    </style>
+  </head>
+  <body>
+
+    <!-- ══ LANDING PAGE ══════════════════════════════════════════════════════ -->
+    <div id="landing">
+    <div id="landing-hero">
+      <!-- Stars background -->
+      <canvas id="landing-stars"></canvas>
+
+      <!-- Ambient glows -->
+      <div id="landing-glow-left"></div>
+      <div id="landing-glow-right"></div>
+
+      <!-- Stars + shooting stars animation -->
+      <script>
+        (function() {
+          const canvas = document.getElementById('landing-stars');
+          const ctx = canvas.getContext('2d');
+          let W, H, stars = [], shooters = [];
+
+          function resize() {
+            W = canvas.width  = canvas.offsetWidth;
+            H = canvas.height = canvas.offsetHeight;
+          }
+
+          function mkStar() {
+            return {
+              x: Math.random() * W,
+              y: Math.random() * H,
+              r: 0.4 + Math.random() * 1.6,
+              base: 0.2 + Math.random() * 0.7,
+              speed: 0.003 + Math.random() * 0.008,
+              phase: Math.random() * Math.PI * 2,
+              purple: Math.random() < 0.25,
+            };
+          }
+
+          function mkShooter() {
+            const angle = (Math.random() * 30 + 15) * Math.PI / 180; // 15-45 deg downward
+            const spd = 6 + Math.random() * 8;
+            return {
+              x: Math.random() * W,
+              y: Math.random() * H * 0.5,
+              vx: Math.cos(angle) * spd,
+              vy: Math.sin(angle) * spd,
+              len: 80 + Math.random() * 120,
+              alpha: 1,
+              life: 1,
+              purple: Math.random() < 0.3,
+            };
+          }
+
+          function spawnShooter() {
+            shooters.push(mkShooter());
+            // next one in 2-6 seconds
+            setTimeout(spawnShooter, 2000 + Math.random() * 4000);
+          }
+
+          function init() {
+            resize();
+            stars = Array.from({ length: 500 }, mkStar);
+            setTimeout(spawnShooter, 1000);
+          }
+
+          function draw(t) {
+            ctx.clearRect(0, 0, W, H);
+
+            // Static stars
+            for (const s of stars) {
+              const alpha = s.base * (0.5 + 0.5 * Math.sin(t * s.speed + s.phase));
+              ctx.beginPath();
+              ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+              ctx.fillStyle = s.purple
+                ? `rgba(192,132,252,${alpha})`
+                : `rgba(255,255,255,${alpha})`;
+              ctx.fill();
+            }
+
+            // Shooting stars
+            shooters = shooters.filter(s => s.life > 0);
+            for (const s of shooters) {
+              s.x += s.vx;
+              s.y += s.vy;
+              s.life -= 0.012;
+
+              const color = s.purple ? '192,132,252' : '255,255,255';
+              const grad = ctx.createLinearGradient(
+                s.x - s.vx * (s.len / Math.hypot(s.vx, s.vy)),
+                s.y - s.vy * (s.len / Math.hypot(s.vx, s.vy)),
+                s.x, s.y
+              );
+              grad.addColorStop(0, `rgba(${color},0)`);
+              grad.addColorStop(1, `rgba(${color},${s.life * 0.9})`);
+
+              ctx.beginPath();
+              ctx.moveTo(
+                s.x - s.vx * (s.len / Math.hypot(s.vx, s.vy)),
+                s.y - s.vy * (s.len / Math.hypot(s.vx, s.vy))
+              );
+              ctx.lineTo(s.x, s.y);
+              ctx.strokeStyle = grad;
+              ctx.lineWidth = 1.5;
+              ctx.stroke();
+
+              // Head dot
+              ctx.beginPath();
+              ctx.arc(s.x, s.y, 1.5, 0, Math.PI * 2);
+              ctx.fillStyle = `rgba(${color},${s.life})`;
+              ctx.fill();
+            }
+
+            requestAnimationFrame(draw);
+          }
+
+          window.addEventListener('resize', () => { resize(); stars = Array.from({ length: 500 }, mkStar); });
+          init();
+          requestAnimationFrame(draw);
+        })();
+      </script>
+
+      <!-- Navbar scroll script -->
+      <script>
+        document.addEventListener('click', function(e) {
+          const link = e.target.closest('.lp-nav-link');
+          if (!link) return;
+          const href = link.getAttribute('href');
+          if (!href || !href.startsWith('#')) return;
+          e.preventDefault();
+          const target = document.querySelector(href);
+          const landing = document.getElementById('landing');
+          if (target && landing) {
+            landing.scrollTo({ top: target.offsetTop, behavior: 'smooth' });
+          }
+        });
+      </script>
+
+      <!-- Navbar -->
+      <nav id="lp-nav">
+        <div id="lp-nav-left">
+          <div id="lp-nav-logo"></div>
+          <div id="lp-lang-switch">
+            <button class="lang-btn active" data-lang="en" onclick="lpSetLang('en')">EN</button>
+            <button class="lang-btn" data-lang="zh" onclick="lpSetLang('zh')">中文</button>
+          </div>
+        </div>
+        <div id="lp-nav-links">
+          <a class="lp-nav-link" href="#problem" data-i18n="nav_problem">The Problem</a>
+          <a class="lp-nav-link" href="#how" data-i18n="nav_how">How it works</a>
+          <a class="lp-nav-link" href="#levels" data-i18n="nav_levels">Levels</a>
+          <button id="lp-nav-cta" data-i18n="nav_cta" onclick="document.getElementById('landing-enter').click()">Launch App</button>
+        </div>
+      </nav>
+
+      <!-- LEFT: copy -->
+      <div id="landing-left">
+        <div class="lp-eyebrow" data-i18n="hero_eyebrow">AI Meme Coach · BNB Chain</div>
+        <div class="lp-title">GENGURU</div>
+        <div class="lp-tagline" data-i18n="hero_tagline">Your guide to launching memes and become a legacy.</div>
+        <p class="lp-desc" data-i18n="hero_desc">
+          An AI agent that takes you from zero to launching your own memecoin on Four.meme. step by step, no jargon, no confusion.
+        </p>
+        <div class="lp-stats">
+          <div>
+            <div class="lp-stat-num">8+</div>
+            <div class="lp-stat-label" data-i18n="stat_phases">Guided phases</div>
+          </div>
+          <div>
+            <div class="lp-stat-num">1-click</div>
+            <div class="lp-stat-label" data-i18n="stat_launch">Token launch</div>
+          </div>
+          <div>
+            <div class="lp-stat-num">BNB</div>
+            <div class="lp-stat-label" data-i18n="stat_chain">Chain native</div>
+          </div>
+        </div>
+        <div class="lp-cta-row">
+          <button id="landing-enter" data-i18n="hero_cta">Launch Web App →</button>
+          <a class="lp-gplay" href="#">
+            <svg class="lp-gplay-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M3.18 1.07C2.76 1.3 2.5 1.75 2.5 2.29v19.42c0 .54.26.99.68 1.22l.1.06 10.88-10.88v-.26L3.28 1.01l-.1.06z" fill="#EA4335"/>
+              <path d="M17.46 15.46l-3.6-3.6v-.26l3.6-3.6.08.05 4.27 2.42c1.22.69 1.22 1.82 0 2.51l-4.27 2.42-.08.06z" fill="#FBBC05"/>
+              <path d="M17.54 15.4L13.86 11.7 3.18 22.37c.4.43 1.06.48 1.8.06l12.56-7.03" fill="#34A853"/>
+              <path d="M17.54 8.6L4.98 1.57C4.24 1.15 3.58 1.2 3.18 1.63l10.68 10.07 3.68-3.1z" fill="#EA4335"/>
+            </svg>
+            <div class="lp-gplay-text">
+              <span class="lp-gplay-sub" data-i18n="gplay_sub">GET IT ON</span>
+              <span class="lp-gplay-name">Google Play</span>
+            </div>
+          </a>
+        </div>
+        <div class="lp-built-on" data-i18n="hero_builton">Built on <span>Four.meme</span> · <span>Unibase</span> · <span>BNB Chain</span></div>
+      </div>
+
+      <!-- RIGHT: logo image -->
+      <div id="landing-right">
+        <div id="landing-model-glow"></div>
+        <img src="/logo2.png" id="landing-logo-img" alt="Genguru" />
+      </div>
+
+    </div><!-- end #landing-hero -->
+
+    <!-- ══ SECTION: PROBLEM ════════════════════════════════════════════════ -->
+    <section class="ls-section ls-problem" id="problem">
+      <div class="ls-container">
+        <div class="ls-problem-grid">
+          <div class="ls-problem-text">
+            <div class="ls-label" data-i18n="prob_label">THE PROBLEM</div>
+            <h2 class="ls-h2" data-i18n="prob_h2">Has your friend ever asked<br/><span class="ls-grad">what memecoins are?</span></h2>
+            <p class="ls-body" data-i18n="prob_body1">
+              Every day, millions of people watch their friends and family lose money on memecoins they don't understand. or miss real opportunities because the crypto world feels too complex and intimidating.
+            </p>
+            <p class="ls-body" data-i18n="prob_body2">
+              Your mom, your grandparent, your coworker who has never touched a wallet. Everyone has heard about memecoins. Nobody knows where to start. Until now.
+            </p>
+            <div class="ls-quote" data-i18n="prob_quote">
+              "Just tell them to download the app. In an hour they will know more than 90% of people investing in crypto."
+            </div>
+          </div>
+          <div class="ls-problem-cards">
+            <div class="ls-pain-card">
+              <div class="ls-pain-title" data-i18n="pain1_title">Too technical</div>
+              <div class="ls-pain-desc" data-i18n="pain1_desc">Wallets, gas fees, smart contracts. nobody explains the step by step in plain language.</div>
+            </div>
+            <div class="ls-pain-card">
+              <div class="ls-pain-title" data-i18n="pain2_title">Money gets lost</div>
+              <div class="ls-pain-desc" data-i18n="pain2_desc">Without guidance, 95% of new investors buy late and sell in panic.</div>
+            </div>
+            <div class="ls-pain-card">
+              <div class="ls-pain-title" data-i18n="pain3_title">Scattered information</div>
+              <div class="ls-pain-desc" data-i18n="pain3_desc">YouTube, Twitter, Telegram. everything is fragmented, unordered and out of context.</div>
+            </div>
+            <div class="ls-pain-card">
+              <div class="ls-pain-title" data-i18n="pain4_title">Excludes everyone else</div>
+              <div class="ls-pain-desc" data-i18n="pain4_desc">The crypto world is built for digital natives. Older generations and beginners are left behind.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ SECTION: SOLUTION ═══════════════════════════════════════════════ -->
+    <section class="ls-section ls-solution">
+      <div class="ls-container">
+        <div class="ls-solution-grid">
+          <div>
+            <div class="ls-label" data-i18n="sol_label">THE SOLUTION</div>
+            <h2 class="ls-h2" data-i18n="sol_h2">Genguru makes it <span class="ls-grad">simple for everyone</span></h2>
+            <p class="ls-body" data-i18n="sol_body">
+              Genguru is your personal memecoin coach. An AI agent that takes you by the hand from zero to launching your own token. no jargon, no confusion, at your own pace.
+            </p>
+          </div>
+          <div class="ls-video-wrap">
+            <video src="/demo.mp4" autoplay muted loop playsinline class="ls-video"></video>
+            <div class="ls-video-glow"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ SECTION: HOW IT WORKS ═══════════════════════════════════════════ -->
+    <section class="ls-section" id="how">
+      <div class="ls-container">
+        <div class="ls-label ls-center-label" data-i18n="how_label">HOW IT WORKS</div>
+        <h2 class="ls-h2 ls-h2--center" data-i18n="how_h2">From zero to a <span class="ls-grad">live memecoin</span></h2>
+        <div class="ls-steps">
+          <div class="ls-step">
+            <div class="ls-step-num">01</div>
+            <h3 class="ls-step-title" data-i18n="step1_title">Open Genguru</h3>
+            <p class="ls-step-desc" data-i18n="step1_desc">Access it right now from your browser at genguru.app. no download needed, no account, no KYC. The Android app is coming soon to Google Play.</p>
+          </div>
+          <div class="ls-step-arrow">→</div>
+          <div class="ls-step">
+            <div class="ls-step-num">02</div>
+            <h3 class="ls-step-title" data-i18n="step2_title">Learn with Genguru</h3>
+            <p class="ls-step-desc" data-i18n="step2_desc">The AI agent guides you through interactive modules. from what a wallet is to reading live price charts.</p>
+          </div>
+          <div class="ls-step-arrow">→</div>
+          <div class="ls-step">
+            <div class="ls-step-num">03</div>
+            <h3 class="ls-step-title" data-i18n="step3_title">Launch your memecoin</h3>
+            <p class="ls-step-desc" data-i18n="step3_desc">One click on Four.meme. Genguru helps you with the name, symbol, image and launch strategy.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ SECTION: LEVELS ════════════════════════════════════════════════ -->
+    <section class="ls-section ls-levels-section" id="levels">
+      <div class="ls-container">
+        <div class="ls-label ls-center-label" data-i18n="lvl_label">FOR EVERY LEVEL</div>
+        <h2 class="ls-h2 ls-h2--center" data-i18n="lvl_h2">Like an <span class="ls-grad">online course</span>,<br/>but with an AI friend</h2>
+        <div class="ls-levels">
+          <div class="ls-level ls-level--beginner">
+            <div class="ls-level-badge" data-i18n="lvl1_badge">BEGINNER</div>
+            <h3 class="ls-level-title" data-i18n="lvl1_title">What is a memecoin?</h3>
+            <ul class="ls-level-list">
+              <li data-i18n="lvl1_li1">What cryptocurrencies are</li>
+              <li data-i18n="lvl1_li2">Why memecoins exist</li>
+              <li data-i18n="lvl1_li3">How to create your first wallet</li>
+              <li data-i18n="lvl1_li4">How to buy BNB safely</li>
+              <li data-i18n="lvl1_li5">Understanding and managing risk</li>
+            </ul>
+            <div class="ls-level-for" data-i18n="lvl1_for">Perfect for older users and crypto newcomers</div>
+          </div>
+          <div class="ls-level ls-level--inter">
+            <div class="ls-level-badge" data-i18n="lvl2_badge">INTERMEDIATE</div>
+            <h3 class="ls-level-title" data-i18n="lvl2_title">Create your own token</h3>
+            <ul class="ls-level-list">
+              <li data-i18n="lvl2_li1">How Four.meme works</li>
+              <li data-i18n="lvl2_li2">Design your memecoin concept</li>
+              <li data-i18n="lvl2_li3">Set up basic tokenomics</li>
+              <li data-i18n="lvl2_li4">Launch on BNB Chain in minutes</li>
+              <li data-i18n="lvl2_li5">First steps of community marketing</li>
+            </ul>
+            <div class="ls-level-for" data-i18n="lvl2_for">For those who already know the basics</div>
+          </div>
+          <div class="ls-level ls-level--adv">
+            <div class="ls-level-badge" data-i18n="lvl3_badge">ADVANCED</div>
+            <h3 class="ls-level-title" data-i18n="lvl3_title">Scale and survive</h3>
+            <ul class="ls-level-list">
+              <li data-i18n="lvl3_li1">Strategies to graduate to a DEX</li>
+              <li data-i18n="lvl3_li2">Liquidity and LP management</li>
+              <li data-i18n="lvl3_li3">Community building and partnerships</li>
+              <li data-i18n="lvl3_li4">Advanced tokenomics</li>
+              <li data-i18n="lvl3_li5">Real-time on-chain analytics</li>
+            </ul>
+            <div class="ls-level-for" data-i18n="lvl3_for">For serious builders</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ SECTION: APP CTA ════════════════════════════════════════════════ -->
+    <section class="ls-section ls-app-section">
+      <div class="ls-container ls-center">
+        <div class="ls-label" data-i18n="cta_label">AVAILABLE NOW</div>
+        <h2 class="ls-h2" data-i18n="cta_h2">Your crypto friend<br/><span class="ls-grad">in your pocket</span></h2>
+        <p class="ls-body ls-body--center" data-i18n="cta_body">
+          Genguru is live on Google Play right now. Currently in early access testing. we need <strong style="color:#e879f9">12 testers</strong> to open it to the public. Be one of the first.
+        </p>
+        <div class="ls-app-badges">
+          <a href="#" class="ls-app-badge-link">
+            <img src="/googleplay.png" alt="Get it on Google Play" class="ls-gplay-img" />
+          </a>
+        </div>
+        <div class="ls-tester-bar">
+          <div class="ls-tester-label" data-i18n="tester_label">Testers joined</div>
+          <div class="ls-tester-track">
+            <div class="ls-tester-fill"></div>
+          </div>
+          <div class="ls-tester-count">~8 / 12</div>
+        </div>
+        <p class="ls-body ls-body--center ls-body--small" data-i18n="cta_web">
+          You can also access it from the web. Connect your wallet and start the interactive course right now.
+        </p>
+        <button class="ls-web-cta" data-i18n="cta_enter" onclick="document.getElementById('landing-enter').click()">
+          Enter the web app →
+        </button>
+      </div>
+    </section>
+
+    <!-- ══ SECTION: FOOTER ════════════════════════════════════════════════ -->
+    <footer class="ls-footer">
+      <div class="ls-footer-logo">GENGURU</div>
+      <div class="ls-footer-sub" data-i18n="footer_sub">Your AI Meme Coach · BNB Chain · Four.meme · Unibase</div>
+      <div class="ls-footer-copy" data-i18n="footer_copy">© 2025 Genguru. All rights reserved.</div>
+      <div>
+        <a class="ls-footer-twitter" href="https://x.com/TheGenGuru" target="_blank" rel="noopener">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.737-8.835L1.254 2.25H8.08l4.253 5.622 5.911-5.622Zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+          @TheGenGuru
+        </a>
+      </div>
+    </footer>
+    <!-- ══ TESTER MODAL ══════════════════════════════════════════════════════ -->
+    <div id="tester-modal">
+      <div id="tester-modal-box">
+        <button id="tester-modal-close">✕</button>
+        <div id="tester-modal-inner">
+          <canvas id="tester-live2d"></canvas>
+          <div id="tester-modal-content">
+            <div id="tester-modal-badge" data-i18n="modal_badge">EARLY ACCESS</div>
+            <h2 id="tester-modal-title" data-i18n="modal_title">We need <span>12 testers</span> to go public</h2>
+            <p id="tester-modal-desc" data-i18n="modal_desc">
+              Genguru is live on Google Play but needs 12 approved testers before we can open it to everyone. Join the testing program, try the app for free, and help us launch to the world.
+            </p>
+            <div id="tester-modal-progress">
+              <div id="tester-modal-progress-label">
+                <span data-i18n="tester_label">Testers joined</span>
+                <span id="tester-count">~8 / 12</span>
+              </div>
+              <div id="tester-modal-track">
+                <div id="tester-modal-fill"></div>
+              </div>
+            </div>
+            <a id="tester-modal-cta" href="https://twitter.com/intent/tweet?text=I%20want%20to%20join%20the%20%40TheGenGuru%20beta%20testing%20program!" target="_blank">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.746l7.73-8.835L1.254 2.25H8.08l4.253 5.622 5.911-5.622zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+              <span data-i18n="modal_cta">Request Beta Access on X</span>
+            </a>
+            <p id="tester-modal-sub" data-i18n="modal_sub">DM or mention us — we will add you to the program.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- ═════════════════════════════════════════════════════════════════════ -->
+
+    <!-- ── i18n ──────────────────────────────────────────────────────────── -->
+    <script>
+      (function() {
+        const T = {
+          en: {
+            nav_problem: 'The Problem', nav_how: 'How it works', nav_levels: 'Levels', nav_cta: 'Launch App',
+            hero_eyebrow: 'AI Meme Coach · BNB Chain',
+            hero_tagline: 'Your guide to launching memes and become a legacy.',
+            hero_desc: 'An AI agent that takes you from zero to launching your own memecoin on Four.meme. step by step, no jargon, no confusion.',
+            stat_phases: 'Guided phases', stat_launch: 'Token launch', stat_chain: 'Chain native',
+            hero_cta: 'Launch Web App →', gplay_sub: 'GET IT ON',
+            hero_builton: 'Built on <span>Four.meme</span> · <span>Unibase</span> · <span>BNB Chain</span>',
+            prob_label: 'THE PROBLEM',
+            prob_h2: 'Has your friend ever asked<br/><span class="ls-grad">what memecoins are?</span>',
+            prob_body1: 'Every day, millions of people watch their friends and family lose money on memecoins they don\'t understand. or miss real opportunities because the crypto world feels too complex and intimidating.',
+            prob_body2: 'Your mom, your grandparent, your coworker who has never touched a wallet. Everyone has heard about memecoins. Nobody knows where to start. Until now.',
+            prob_quote: '"Just tell them to download the app. In an hour they will know more than 90% of people investing in crypto."',
+            pain1_title: 'Too technical', pain1_desc: 'Wallets, gas fees, smart contracts. nobody explains the step by step in plain language.',
+            pain2_title: 'Money gets lost', pain2_desc: 'Without guidance, 95% of new investors buy late and sell in panic.',
+            pain3_title: 'Scattered information', pain3_desc: 'YouTube, Twitter, Telegram. everything is fragmented, unordered and out of context.',
+            pain4_title: 'Excludes everyone else', pain4_desc: 'The crypto world is built for digital natives. Older generations and beginners are left behind.',
+            sol_label: 'THE SOLUTION',
+            sol_h2: 'Genguru makes it <span class="ls-grad">simple for everyone</span>',
+            sol_body: 'Genguru is your personal memecoin coach. An AI agent that takes you by the hand from zero to launching your own token. no jargon, no confusion, at your own pace.',
+            how_label: 'HOW IT WORKS',
+            how_h2: 'From zero to a <span class="ls-grad">live memecoin</span>',
+            step1_title: 'Open Genguru', step1_desc: 'Access it right now from your browser at genguru.app. no download needed, no account, no KYC. The Android app is coming soon to Google Play.',
+            step2_title: 'Learn with Genguru', step2_desc: 'The AI agent guides you through interactive modules. from what a wallet is to reading live price charts.',
+            step3_title: 'Launch your memecoin', step3_desc: 'One click on Four.meme. Genguru helps you with the name, symbol, image and launch strategy.',
+            lvl_label: 'FOR EVERY LEVEL',
+            lvl_h2: 'Like an <span class="ls-grad">online course</span>,<br/>but with an AI friend',
+            lvl1_badge: 'BEGINNER', lvl1_title: 'What is a memecoin?',
+            lvl1_li1: 'What cryptocurrencies are', lvl1_li2: 'Why memecoins exist', lvl1_li3: 'How to create your first wallet', lvl1_li4: 'How to buy BNB safely', lvl1_li5: 'Understanding and managing risk',
+            lvl1_for: 'Perfect for older users and crypto newcomers',
+            lvl2_badge: 'INTERMEDIATE', lvl2_title: 'Create your own token',
+            lvl2_li1: 'How Four.meme works', lvl2_li2: 'Design your memecoin concept', lvl2_li3: 'Set up basic tokenomics', lvl2_li4: 'Launch on BNB Chain in minutes', lvl2_li5: 'First steps of community marketing',
+            lvl2_for: 'For those who already know the basics',
+            lvl3_badge: 'ADVANCED', lvl3_title: 'Scale and survive',
+            lvl3_li1: 'Strategies to graduate to a DEX', lvl3_li2: 'Liquidity and LP management', lvl3_li3: 'Community building and partnerships', lvl3_li4: 'Advanced tokenomics', lvl3_li5: 'Real-time on-chain analytics',
+            lvl3_for: 'For serious builders',
+            cta_label: 'AVAILABLE NOW',
+            cta_h2: 'Your crypto friend<br/><span class="ls-grad">in your pocket</span>',
+            cta_body: 'Genguru is live on Google Play right now. Currently in early access testing. we need <strong style="color:#e879f9">12 testers</strong> to open it to the public. Be one of the first.',
+            tester_label: 'Testers joined',
+            cta_web: 'You can also access it from the web. Connect your wallet and start the interactive course right now.',
+            cta_enter: 'Enter the web app →',
+            footer_sub: 'Your AI Meme Coach · BNB Chain · Four.meme · Unibase',
+            footer_copy: '© 2025 Genguru. All rights reserved.',
+            modal_badge: 'EARLY ACCESS',
+            modal_title: 'We need <span>12 testers</span> to go public',
+            modal_desc: 'Genguru is live on Google Play but needs 12 approved testers before we can open it to everyone. Join the testing program, try the app for free, and help us launch to the world.',
+            modal_cta: 'Request Beta Access on X',
+            modal_sub: 'DM or mention us — we will add you to the program.',
+            app_memory: 'Memory', app_docs: 'Docs',
+            app_mem_title: 'Unibase Memory', app_mem_sub: 'What Gengar remembers about you',
+            app_back: '← Back', app_next: 'Next →', app_finish: 'Finish 🎉', app_graduated: '🎓 Graduated!',
+            app_chat_ph: 'Ask Gengar anything...',
+            app_step: 'STEP',
+            app_panel0: 'FOUR.MEME GRADUATED', app_panel1: 'HOT RIGHT NOW',
+            app_hot: '🔥 HOT', app_active: '📈 Active',
+            app_mem_loading: 'Fetching from Unibase...',
+            phase_btn: (n) => `Continue to Phase ${n} →`,
+          },
+          zh: {
+            nav_problem: '问题所在', nav_how: '如何使用', nav_levels: '级别', nav_cta: '启动应用',
+            hero_eyebrow: 'AI 模因教练 · BNB 链',
+            hero_tagline: '带你发射毕业级模因币的向导。',
+            hero_desc: '一个AI代理，带你从零开始在 Four.meme 上发射你自己的模因币。一步一步，没有术语，没有混乱。',
+            stat_phases: '引导阶段', stat_launch: '代币发射', stat_chain: '原生链',
+            hero_cta: '启动网页应用 →', gplay_sub: '立即获取',
+            hero_builton: '基于 <span>Four.meme</span> · <span>Unibase</span> · <span>BNB Chain</span> 构建',
+            prob_label: '问题所在',
+            prob_h2: '你的朋友有没有问过你<br/><span class="ls-grad">什么是模因币？</span>',
+            prob_body1: '每天，数百万人看着朋友和家人在他们不了解的模因币上亏钱。或者因为加密世界太复杂和令人生畏而错失真正的机会。',
+            prob_body2: '你的妈妈、你的祖父母、从未接触过钱包的同事。每个人都听说过模因币。没有人知道从哪里开始。直到现在。',
+            prob_quote: '"只要告诉他们下载这个应用。一个小时内他们就会比90%的加密投资者知道得更多。"',
+            pain1_title: '太技术性了', pain1_desc: '钱包、Gas费、智能合约。没有人用简单语言一步步解释。',
+            pain2_title: '钱财流失', pain2_desc: '没有指导，95%的新投资者买得太晚，恐慌性卖出。',
+            pain3_title: '信息分散', pain3_desc: 'YouTube、Twitter、Telegram。所有信息都是碎片化的、无序的、缺乏背景的。',
+            pain4_title: '排斥其他人', pain4_desc: '加密世界是为数字原住民建造的。老一代和初学者被抛在后面。',
+            sol_label: '解决方案',
+            sol_h2: 'Genguru 让一切<span class="ls-grad">对所有人都变简单</span>',
+            sol_body: 'Genguru 是你的个人模因币教练。一个AI代理，手把手带你从零开始发射你自己的代币。没有术语，没有困惑，按你自己的节奏。',
+            how_label: '如何使用',
+            how_h2: '从零开始到<span class="ls-grad">上线模因币</span>',
+            step1_title: '打开 Genguru', step1_desc: '立即从浏览器访问 genguru.app。无需下载，无需账户，无需KYC。Android应用即将上线 Google Play。',
+            step2_title: '与 Genguru 一起学习', step2_desc: 'AI代理引导你完成互动模块。从什么是钱包到阅读实时价格图表。',
+            step3_title: '发射你的模因币', step3_desc: '在 Four.meme 上一键操作。Genguru 帮助你确定名称、符号、图像和发射策略。',
+            lvl_label: '适合各种水平',
+            lvl_h2: '像<span class="ls-grad">在线课程</span>，<br/>但有AI朋友陪伴',
+            lvl1_badge: '初级', lvl1_title: '什么是模因币？',
+            lvl1_li1: '什么是加密货币', lvl1_li2: '为什么模因币存在', lvl1_li3: '如何创建你的第一个钱包', lvl1_li4: '如何安全购买BNB', lvl1_li5: '了解和管理风险',
+            lvl1_for: '非常适合老用户和加密新手',
+            lvl2_badge: '中级', lvl2_title: '创建你自己的代币',
+            lvl2_li1: 'Four.meme 如何运作', lvl2_li2: '设计你的模因币概念', lvl2_li3: '设置基本代币经济学', lvl2_li4: '几分钟内在BNB链上发射', lvl2_li5: '社区营销的第一步',
+            lvl2_for: '适合已了解基础知识的人',
+            lvl3_badge: '高级', lvl3_title: '扩张并生存',
+            lvl3_li1: '升级到DEX的策略', lvl3_li2: '流动性和LP管理', lvl3_li3: '社区建设和合作伙伴关系', lvl3_li4: '高级代币经济学', lvl3_li5: '实时链上分析',
+            lvl3_for: '适合认真的建设者',
+            cta_label: '立即可用',
+            cta_h2: '口袋里的<br/><span class="ls-grad">加密朋友</span>',
+            cta_body: 'Genguru 现已在 Google Play 上线。目前处于早期访问测试阶段。我们需要 <strong style="color:#e879f9">12名测试者</strong> 才能向公众开放。成为第一批。',
+            tester_label: '已加入测试者',
+            cta_web: '你也可以通过网页访问。连接你的钱包，立即开始互动课程。',
+            cta_enter: '进入网页应用 →',
+            footer_sub: '你的AI模因教练 · BNB链 · Four.meme · Unibase',
+            footer_copy: '© 2025 Genguru. 保留所有权利。',
+            modal_badge: '早期访问',
+            modal_title: '我们需要 <span>12名测试者</span> 才能公开发布',
+            modal_desc: 'Genguru 已在 Google Play 上线，但需要12名经批准的测试者才能向所有人开放。加入测试计划，免费试用应用，帮助我们向全球发布。',
+            modal_cta: '在X上申请测试资格',
+            modal_sub: '私信或提及我们，我们会将你添加到计划中。',
+            app_memory: '记忆', app_docs: '文档',
+            app_mem_title: 'Unibase 记忆', app_mem_sub: 'Gengar 对你的记忆',
+            app_back: '← 返回', app_next: '下一步 →', app_finish: '完成 🎉', app_graduated: '🎓 毕业！',
+            app_chat_ph: '问 Gengar 任何问题...',
+            app_step: '步骤',
+            app_panel0: 'FOUR.MEME 毕业代币', app_panel1: '当前热门',
+            app_hot: '🔥 热门', app_active: '📈 活跃',
+            app_mem_loading: '正在从 Unibase 获取...',
+            phase_btn: (n) => `继续第 ${n} 阶段 →`,
+          }
+        };
+
+        window.getT = function(key) {
+          const lang = localStorage.getItem('lp_lang') || 'en';
+          return (T[lang] && T[lang][key]) || (T['en'][key]) || key;
+        };
+
+        window.lpSetLang = function(lang) {
+          document.querySelectorAll('[data-i18n]').forEach(el => {
+            const key = el.getAttribute('data-i18n');
+            if (T[lang] && T[lang][key] !== undefined) {
+              el.innerHTML = T[lang][key];
+            }
+          });
+          // Handle placeholder translations
+          document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+            const key = el.getAttribute('data-i18n-placeholder');
+            if (T[lang] && T[lang][key] !== undefined) {
+              el.setAttribute('placeholder', T[lang][key]);
+            }
+          });
+          document.querySelectorAll('.lang-btn').forEach(btn => {
+            btn.classList.toggle('active', btn.getAttribute('data-lang') === lang);
+          });
+          localStorage.setItem('lp_lang', lang);
+          document.dispatchEvent(new CustomEvent('lang:change', { detail: lang }));
+        };
+
+        // Restore saved lang
+        const saved = localStorage.getItem('lp_lang');
+        if (saved && saved !== 'en') window.lpSetLang(saved);
+      })();
+    </script>
+
+    </div><!-- end #landing -->
+    <!-- ═════════════════════════════════════════════════════════════════════ -->
+
+    <div id="app">
+
+      <!-- ── Boot loader ── -->
+      <div id="boot-loader" style="display:none">
+        <img src="/logo2.png" id="boot-loader-logo" alt="Genguru" />
+        <div id="boot-loader-log"></div>
+        <div id="boot-loader-bar-wrap">
+          <div id="boot-loader-bar"></div>
+        </div>
+      </div>
+
+      <!-- ── Lang switcher (app) ── -->
+      <div id="app-lang-switch">
+        <button class="lang-btn active" data-lang="en" onclick="window.lpSetLang && window.lpSetLang('en')">EN</button>
+        <button class="lang-btn" data-lang="zh" onclick="window.lpSetLang && window.lpSetLang('zh')">中文</button>
+      </div>
+
+      <!-- ── Animated background ── -->
+      <canvas id="bg-canvas"></canvas>
+
+      <!-- ── Main layout ── -->
+      <div id="layout">
+
+        <!-- LEFT: branding -->
+        <div id="sidebar-left">
+          <div class="brand">
+            <div class="brand-name">Genguru</div>
+          </div>
+          <div class="powered-by">
+            <button id="btn-memory" class="about-btn memory-btn" data-i18n="app_memory">Memory</button>
+            <button id="btn-docs" class="about-btn docs-btn" data-i18n="app_docs">Docs</button>
+            <a id="roadmap-btn" href="#" onclick="document.getElementById('roadmap-modal').style.display='flex';return false;">GOOD DEV ROADMAP</a>
+          </div>
+          <div class="progress-track" id="progress-track"></div>
+        </div>
+
+        <!-- MEMORY MODAL -->
+        <!-- ROADMAP MODAL -->
+        <div id="roadmap-modal" class="modal-overlay" style="display:none">
+          <div class="modal-box" style="width:min(1100px,96vw);height:94vh;display:flex;flex-direction:column;padding:0;overflow:hidden">
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--border);flex-shrink:0">
+              <div style="font-family:var(--font-main);font-size:12px;font-weight:700;letter-spacing:0.08em;color:rgba(168,85,247,0.9)">GOOD DEV ROADMAP</div>
+              <button class="modal-close" onclick="document.getElementById('roadmap-modal').style.display='none'">✕</button>
+            </div>
+            <iframe src="/DEVROADMAP.pdf#pagemode=none&navpanes=0&toolbar=0" style="flex:1;width:100%;border:none;background:#1a1a2e"></iframe>
+          </div>
+        </div>
+
+        <div id="memory-modal" class="modal-overlay" style="display:none">
+          <div class="modal-box">
+            <button class="modal-close" id="memory-modal-close">✕</button>
+            <div class="modal-header">
+              <div class="modal-logo">🧠</div>
+              <div>
+                <div class="modal-title" data-i18n="app_mem_title">Unibase Memory</div>
+                <div class="modal-subtitle" data-i18n="app_mem_sub">What Gengar remembers about you</div>
+              </div>
+            </div>
+            <div id="memory-status-bar" class="memory-status-bar"></div>
+            <div id="memory-messages" class="memory-messages">
+              <div class="memory-loading">Loading memory...</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CENTER: phone frame -->
+        <div id="phone-wrap">
+          <div id="phone">
+            <!-- phone top bar -->
+            <div class="phone-bar">
+              <span class="phone-time" id="phone-time">00:00</span>
+              <span class="phone-icons">● ● ●</span>
+            </div>
+
+            <!-- tutorial step header -->
+            <div id="step-header">
+              <div id="step-tag"><span id="step-word" data-i18n="app_step">STEP</span> <span id="step-num">1</span> / <span id="step-total">8</span></div>
+              <div id="step-title">Welcome</div>
+            </div>
+
+            <!-- content scroll area -->
+            <div id="step-content-area">
+              <div id="step-content"></div>
+            </div>
+
+            <!-- nav buttons -->
+            <div id="phone-nav">
+              <button id="btn-prev" class="nav-btn" disabled data-i18n="app_back">← Back</button>
+              <div id="step-dots"></div>
+              <button id="btn-next" class="nav-btn" data-i18n="app_next">Next →</button>
+            </div>
+
+            <!-- chat input -->
+            <div id="chat-bar">
+              <input id="chat-input" type="text" placeholder="Ask Gengar anything..." data-i18n-placeholder="app_chat_ph" autocomplete="off" />
+              <button id="chat-send">⬆</button>
+            </div>
+          </div>
+
+          <!-- Live2D canvas. outside the phone, to the right -->
+          <canvas id="live2d-canvas"></canvas>
+
+          <!-- Speech bubble. to the right of Gengar -->
+          <div id="speech-bubble">
+            <div id="speech-text"></div>
+            <div class="bubble-tail"></div>
+          </div>
+        </div>
+
+        <!-- RIGHT: tokens + create raid -->
+        <div id="sidebar-right">
+          <div class="tokens-header">
+            <button class="panel-arrow" id="panel-prev">‹</button>
+            <div class="panel-title-wrap">
+              <span id="panel-icon">🔥</span>
+              <span id="panel-label">HOT RIGHT NOW</span>
+            </div>
+            <div class="panel-header-right">
+              <span class="live-dot"></span>
+              <button class="panel-arrow" id="panel-next">›</button>
+            </div>
+          </div>
+          <div class="panel-dots-wrap">
+            <div class="panel-dot active" data-panel="0"></div>
+            <div class="panel-dot" data-panel="1"></div>
+          </div>
+          <div id="tokens-list">
+            <div class="token-loading">Loading live data...</div>
+          </div>
+          <div class="tokens-footer">
+            Updated every 30s · <a href="https://four.meme" target="_blank">four.meme ↗</a>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+    <script type="module" src="/src/landing.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Genguru — Docs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { margin: 0; box-sizing: border-box; }
+    :root {
+      --purple: #22c55e; --purple-dim: #16a34a; --purple-glow: #4ade80;
+      --dark: #040f07; --dark2: #071a0e; --dark3: #0f3320;
+      --border: rgba(34,197,94,0.2); --text: #dcfce7; --muted: #4ade80;
+      --green: #22c55e; --gold: #fbbf24;
+      --font: 'Syne', sans-serif; --mono: 'Space Mono', monospace;
+    }
+    html, body { height: 100%; background: var(--dark); color: var(--text); font-family: var(--font); }
+
+    /* Layout */
+    #layout { display: grid; grid-template-columns: 240px 1fr 220px; height: 100vh; }
+
+    /* Sidebar */
+    #sidebar {
+      border-right: 1px solid var(--border);
+      background: rgba(4,15,7,0.95);
+      display: flex; flex-direction: column;
+      padding: 32px 0;
+      overflow-y: auto; position: sticky; top: 0; height: 100vh;
+    }
+    .logo { padding: 0 24px 28px; border-bottom: 1px solid var(--border); margin-bottom: 20px; }
+    .logo-name { font-size: 22px; font-weight: 800; color: var(--purple-glow); text-shadow: 0 0 20px var(--purple); line-height: 1; }
+    .logo-sub { font-size: 10px; color: var(--muted); font-family: var(--mono); margin-top: 4px; }
+    .nav-section { padding: 6px 24px 4px; font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin-top: 12px; }
+    .nav-link {
+      display: block; padding: 8px 24px;
+      font-size: 13px; font-weight: 600; color: var(--muted);
+      cursor: pointer; border-left: 2px solid transparent;
+      transition: all .15s; text-decoration: none;
+    }
+    .nav-link:hover { color: var(--text); background: rgba(34,197,94,.06); }
+    .nav-link.active { color: var(--purple-glow); border-left-color: var(--purple); background: rgba(34,197,94,.09); }
+    .sidebar-footer { margin-top: auto; padding: 20px 24px; font-size: 10px; color: var(--muted); line-height: 1.7; border-top: 1px solid var(--border); }
+    .sidebar-footer strong { color: var(--purple-glow); }
+    .back-btn {
+      margin: 0 16px 20px;
+      padding: 8px 16px;
+      background: transparent; border: 1px solid var(--border);
+      border-radius: 10px; color: var(--muted);
+      font-family: var(--font); font-size: 11px; font-weight: 700;
+      cursor: pointer; transition: all .2s; text-align: center;
+      text-decoration: none; display: block;
+    }
+    .back-btn:hover { border-color: var(--purple); color: var(--purple-glow); }
+
+    /* Content */
+    #content { padding: 56px 64px; overflow-y: auto; }
+    #content::-webkit-scrollbar { width: 4px; }
+    #content::-webkit-scrollbar-thumb { background: var(--purple-dim); border-radius: 4px; }
+
+    h1 { font-size: 36px; font-weight: 800; color: var(--purple-glow); text-shadow: 0 0 30px rgba(34,197,94,.4); margin-bottom: 14px; line-height: 1.1; }
+    h2 { font-size: 17px; font-weight: 700; color: var(--text); margin: 32px 0 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+    .lead { font-size: 15px; line-height: 1.75; color: var(--text); opacity: .75; margin-bottom: 32px; }
+    p { font-size: 13px; line-height: 1.75; color: var(--text); opacity: .7; margin-bottom: 14px; }
+    strong { color: var(--text); opacity: 1; font-weight: 700; }
+    em { color: var(--purple-glow); font-style: italic; }
+    code { font-family: var(--mono); font-size: 11px; background: rgba(34,197,94,.12); padding: 2px 7px; border-radius: 5px; color: var(--purple-glow); }
+
+    .callout { display: flex; gap: 14px; align-items: flex-start; padding: 16px 18px; background: rgba(34,197,94,.07); border: 1px solid rgba(34,197,94,.2); border-radius: 12px; margin-bottom: 24px; font-size: 13px; line-height: 1.65; color: var(--text); opacity: .85; }
+    .callout.green { background: rgba(34,197,94,.06); border-color: rgba(34,197,94,.2); }
+    .callout-icon { font-size: 20px; flex-shrink: 0; }
+
+    .code-block { background: #010a03; border: 1px solid var(--border); border-radius: 12px; padding: 20px 24px; margin-bottom: 24px; overflow-x: auto; }
+    .code-block pre { font-family: var(--mono); font-size: 12px; line-height: 1.8; color: var(--purple-glow); margin: 0; white-space: pre-wrap; }
+
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 24px; }
+    .grid-item { padding: 18px; background: rgba(34,197,94,.05); border: 1px solid rgba(34,197,94,.12); border-radius: 14px; }
+    .grid-icon { font-size: 24px; margin-bottom: 8px; }
+    .grid-label { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 5px; }
+    .grid-desc { font-size: 11px; color: var(--muted); line-height: 1.5; }
+
+    .flow { display: flex; flex-direction: column; gap: 8px; margin-bottom: 24px; }
+    .flow-step { display: flex; align-items: flex-start; gap: 14px; padding: 12px 16px; background: rgba(255,255,255,.02); border: 1px solid var(--border); border-radius: 10px; font-size: 12px; line-height: 1.6; color: var(--text); opacity: .8; }
+    .flow-num { flex-shrink: 0; background: var(--purple-dim); color: #fff; font-size: 9px; font-weight: 700; font-family: var(--mono); padding: 3px 8px; border-radius: 6px; margin-top: 1px; letter-spacing: .03em; }
+
+    .arch-layer { padding: 18px 22px; background: rgba(34,197,94,.05); border: 1px solid rgba(34,197,94,.15); border-radius: 14px; margin-bottom: 4px; }
+    .arch-label { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin-bottom: 10px; }
+    .arch-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .arch-arrow { text-align: center; font-size: 20px; color: var(--purple-dim); padding: 2px 0; }
+    .tag { padding: 3px 11px; background: rgba(34,197,94,.1); border: 1px solid rgba(34,197,94,.2); border-radius: 20px; font-size: 11px; font-weight: 700; color: var(--purple-glow); font-family: var(--mono); }
+    .tag.green { background: rgba(34,197,94,.1); border-color: rgba(34,197,94,.25); color: var(--green); }
+    .tag.gold  { background: rgba(251,191,36,.1); border-color: rgba(251,191,36,.25); color: var(--gold); }
+
+    /* Gengar panel */
+    #gengar-panel {
+      border-left: 1px solid var(--border);
+      background: rgba(4,15,7,.7);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: flex-end;
+      padding-bottom: 40px; gap: 0;
+      position: sticky; top: 0; height: 100vh;
+    }
+    #gengar-canvas { display: block; }
+    @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+    #gengar-bubble {
+      position: absolute; bottom: 220px;
+      width: 165px;
+      background: rgba(7,20,10,.97); border: 1px solid rgba(34,197,94,.35);
+      border-radius: 14px; padding: 12px 14px;
+      font-size: 11px; line-height: 1.6; color: var(--text);
+      text-align: center; box-shadow: 0 0 24px rgba(34,197,94,.15);
+      transition: opacity .3s;
+    }
+    #gengar-bubble::after {
+      content: ''; position: absolute; bottom: -8px; left: 50%; transform: translateX(-50%);
+      border-left: 8px solid transparent; border-right: 8px solid transparent;
+      border-top: 8px solid rgba(7,20,10,.97);
+    }
+    #gengar-panel { position: relative; }
+
+    /* section hidden */
+    .doc-section { display: none; }
+    .doc-section.active { display: block; }
+  </style>
+</head>
+<body>
+<div id="layout">
+
+  <!-- Sidebar -->
+  <div id="sidebar">
+    <div class="logo">
+      <div class="logo-name">Genguru</div>
+      <div class="logo-sub">Documentation · v1.0</div>
+    </div>
+    <a class="back-btn" href="/" >← Back to app</a>
+
+    <div class="nav-section">Overview</div>
+    <a class="nav-link active" data-section="intro">What is Genguru?</a>
+    <a class="nav-link" data-section="architecture">Architecture</a>
+
+    <div class="nav-section">Core Features</div>
+    <a class="nav-link" data-section="gengar">Gengar AI Agent</a>
+    <a class="nav-link" data-section="memory">Unibase Memory</a>
+    <a class="nav-link" data-section="launch">Token Launch</a>
+    <a class="nav-link" data-section="market">Live Market Data</a>
+
+    <div class="nav-section">Tutorial</div>
+    <a class="nav-link" data-section="phases">Phase System</a>
+
+    <div class="nav-section">Integrations</div>
+    <a class="nav-link" data-section="fourmeme">Four.meme Skills</a>
+    <a class="nav-link" data-section="wallet">Wallet & Auth</a>
+    <a class="nav-link" data-section="bnb">BNB Chain</a>
+
+    <div class="sidebar-footer">
+      Built for <strong>Four.meme AI Sprint</strong><br/>
+      DoraHacks Hackathon · April 2026
+    </div>
+  </div>
+
+  <!-- Content -->
+  <div id="content">
+
+    <div class="doc-section active" id="sec-intro">
+      <h1>What is Genguru?</h1>
+      <p class="lead">An AI-powered tutorial agent that guides anyone from zero to a live meme coin on BNB Chain — without leaving the app.</p>
+      <div class="callout"><div class="callout-icon">🎯</div><div>Genguru combines an interactive step-by-step tutorial with real AI, real on-chain memory, and real token launching — all inside a mobile-first interface guided by a Live2D ghost companion named Gengar.</div></div>
+      <h2>The Problem</h2>
+      <p>Launching a meme coin on Four.meme requires navigating multiple platforms, understanding bonding curves, setting up MetaMask, handling gas fees, and executing an on-chain transaction. Most newcomers give up before they start.</p>
+      <h2>The Solution</h2>
+      <div class="grid">
+        <div class="grid-item"><div class="grid-icon">👻</div><div class="grid-label">Gengar guides you</div><div class="grid-desc">AI companion walks you through every step with real answers and live data</div></div>
+        <div class="grid-item"><div class="grid-icon">🚀</div><div class="grid-label">Launch in-app</div><div class="grid-desc">Complete token launch without ever leaving the tutorial interface</div></div>
+        <div class="grid-item"><div class="grid-icon">🧠</div><div class="grid-label">Remembers you</div><div class="grid-desc">On-chain memory via Unibase — Gengar never forgets your conversations</div></div>
+        <div class="grid-item"><div class="grid-icon">📊</div><div class="grid-label">Live data</div><div class="grid-desc">Real trending and graduated tokens from Four.meme, refreshed every 30s</div></div>
+      </div>
+    </div>
+
+    <div class="doc-section" id="sec-architecture">
+      <h1>Architecture</h1>
+      <p class="lead">Full-stack AI agent with a FastAPI backend and Vite/TypeScript frontend, connected to BNB Chain and Unibase.</p>
+      <div style="margin-bottom:24px">
+        <div class="arch-layer"><div class="arch-label">Frontend</div><div class="arch-tags"><span class="tag">Vite + TypeScript</span><span class="tag">PIXI.js v6</span><span class="tag">Live2D Cubism 4</span><span class="tag">ethers.js v6</span></div></div>
+        <div class="arch-arrow">↕</div>
+        <div class="arch-layer"><div class="arch-label">Backend</div><div class="arch-tags"><span class="tag">FastAPI</span><span class="tag">Python 3.14</span><span class="tag">OpenAI GPT-4o</span><span class="tag">httpx async</span></div></div>
+        <div class="arch-arrow">↕</div>
+        <div class="arch-layer"><div class="arch-label">External Services</div><div class="arch-tags"><span class="tag">Unibase Membase</span><span class="tag green">Four.meme API</span><span class="tag gold">BNB Chain</span></div></div>
+      </div>
+      <h2>Request Flow</h2>
+      <div class="flow">
+        <div class="flow-step"><span class="flow-num">1</span>User chats with Gengar in the browser</div>
+        <div class="flow-step"><span class="flow-num">2</span>Frontend POSTs to <code>/api/chat</code> with wallet address as user_id</div>
+        <div class="flow-step"><span class="flow-num">3</span>Backend loads conversation history from Unibase, calls GPT-4o with tools</div>
+        <div class="flow-step"><span class="flow-num">4</span>Agent may call <code>get_trending_tokens</code> or <code>get_token_info</code> before responding</div>
+        <div class="flow-step"><span class="flow-num">5</span>Response saved to Unibase MultiMemory, returned to frontend</div>
+        <div class="flow-step"><span class="flow-num">6</span>Gengar speaks the reply with typewriter animation + emotes</div>
+      </div>
+    </div>
+
+    <div class="doc-section" id="sec-gengar">
+      <h1>Gengar AI Agent</h1>
+      <p class="lead">Powered by GPT-4o with function calling, custom persona, and persistent on-chain memory per user.</p>
+      <h2>System Prompt</h2>
+      <p>Gengar's persona is defined as a meme coin expert on Four.meme with deep knowledge of BNB Chain, bonding curves, PancakeSwap, and launch strategy — helpful, direct, and slightly spooky.</p>
+      <h2>Tool Use (Function Calling)</h2>
+      <div class="code-block"><pre>TOOLS = [
+  get_trending_tokens(limit)   → live HOT tokens from Four.meme API
+  get_token_info(symbol)       → price, volume, trades for a specific token
+]</pre></div>
+      <p>When you ask <em>"what's trending right now?"</em> Gengar automatically calls <code>get_trending_tokens</code>, injects the live data into context, and answers based on real numbers.</p>
+      <h2>Live2D Expressions</h2>
+      <div class="grid">
+        <div class="grid-item"><div class="grid-icon">👁️</div><div class="grid-label">Eye tracking</div><div class="grid-desc">Eyes follow cursor anywhere on screen via <code>model.focus()</code></div></div>
+        <div class="grid-item"><div class="grid-icon">👅</div><div class="grid-label">TongueOut</div><div class="grid-desc">Triggered on wallet connect — 2s animation using <code>TongueOut</code> parameter</div></div>
+        <div class="grid-item"><div class="grid-icon">🎉</div><div class="grid-label">Launch celebration</div><div class="grid-desc">4s sequence: looks at result, tongue, smile, bounces, returns to neutral</div></div>
+        <div class="grid-item"><div class="grid-icon">🌬️</div><div class="grid-label">Idle breathing</div><div class="grid-desc">Subtle scale pulse via PIXI ticker every frame</div></div>
+      </div>
+    </div>
+
+    <div class="doc-section" id="sec-memory">
+      <h1>Unibase Memory</h1>
+      <p class="lead">Every conversation with Gengar is stored permanently on BNB Chain using Unibase Membase — decentralized, trustless, forever.</p>
+      <div class="callout green"><div class="callout-icon">✅</div><div>Agent registered on-chain · Hub: <code>testnet.hub.membase.io</code> · Network: BSC Testnet · Wallet: <code>0xeFF0…1CF7</code></div></div>
+      <h2>How it Works</h2>
+      <div class="flow">
+        <div class="flow-step"><span class="flow-num">1</span>User connects wallet → wallet address (lowercased) becomes their permanent <code>conversation_id</code></div>
+        <div class="flow-step"><span class="flow-num">2</span>Every message added via <code>MultiMemory.add(message, conversation_id)</code></div>
+        <div class="flow-step"><span class="flow-num">3</span>SDK uploads to Unibase hub asynchronously in a background thread</div>
+        <div class="flow-step"><span class="flow-num">4</span>On next visit, <code>preload_from_hub=True</code> restores the full conversation history</div>
+        <div class="flow-step"><span class="flow-num">5</span>Token launches also saved as <code>system</code> events with Four.meme link + TX hash</div>
+      </div>
+      <h2>SDK Setup</h2>
+      <div class="code-block"><pre>from membase.memory.multi_memory import MultiMemory
+from membase.chain.chain import membase_chain
+
+# One-time on-chain registration (requires testnet BNB for gas)
+membase_chain.register("meme-coach-agent")
+
+memory = MultiMemory(
+    membase_account=MEMBASE_ACCOUNT,   # wallet address
+    auto_upload_to_hub=True,
+    preload_from_hub=True,
+)</pre></div>
+    </div>
+
+    <div class="doc-section" id="sec-launch">
+      <h1>Token Launch</h1>
+      <p class="lead">The full Four.meme token launch flow runs entirely inside the tutorial — no external tools needed.</p>
+      <h2>Launch Flow</h2>
+      <div class="flow">
+        <div class="flow-step"><span class="flow-num">1</span><strong>Auth</strong> — GET nonce from Four.meme → <code>personal_sign</code> in MetaMask → POST login → receive <code>accessToken</code></div>
+        <div class="flow-step"><span class="flow-num">2</span><strong>Upload logo</strong> — File selected locally → FormData POST → proxied to Four.meme CDN → returns hosted URL</div>
+        <div class="flow-step"><span class="flow-num">3</span><strong>Create token config</strong> — POST with name, symbol, description, image, category, socials → receives <code>createArg</code> + <code>signature</code></div>
+        <div class="flow-step"><span class="flow-num">4</span><strong>Read launch fee</strong> — <code>eth_call</code> to Manager contract selector <code>0x009523a2</code> → <code>_launchFee()</code></div>
+        <div class="flow-step"><span class="flow-num">5</span><strong>On-chain tx</strong> — <code>createToken(createArg, sig)</code> with <code>value = launchFee + devBuy</code></div>
+        <div class="flow-step"><span class="flow-num">6</span><strong>Confirm</strong> — Receipt → token address from logs → Four.meme link displayed → saved to Unibase memory</div>
+      </div>
+      <h2>Contract</h2>
+      <div class="code-block"><pre>Manager:    0x5c952063c7fc8610FFDB798152D69F0B9550762b
+Network:    BNB Smart Chain (BSC)
+Launch fee: ~0.005 BNB (read live from contract)
+Gas limit:  2,000,000</pre></div>
+    </div>
+
+    <div class="doc-section" id="sec-market">
+      <h1>Live Market Data</h1>
+      <p class="lead">Real-time token data directly from Four.meme's API — no third-party dependency required.</p>
+      <h2>API Calls</h2>
+      <div class="code-block"><pre>POST https://four.meme/meme-api/v1/public/token/ranking
+
+# Trending (HOT panel)
+{ "type": "HOT", "pageSize": 8 }
+
+# Graduated — listed on PancakeSwap (DEX panel)
+{ "type": "DEX", "pageSize": 8 }</pre></div>
+      <h2>Fields Used</h2>
+      <div class="grid">
+        <div class="grid-item"><div class="grid-icon">💰</div><div class="grid-label">price</div><div class="grid-desc">Current token price in USD</div></div>
+        <div class="grid-item"><div class="grid-icon">📈</div><div class="grid-label">cap</div><div class="grid-desc">Market cap in USD</div></div>
+        <div class="grid-item"><div class="grid-icon">⚡</div><div class="grid-label">hourVol</div><div class="grid-desc">1h trading volume in USD</div></div>
+        <div class="grid-item"><div class="grid-icon">📉</div><div class="grid-label">hourIncrease</div><div class="grid-desc">1h price change percentage</div></div>
+      </div>
+      <p>The panel auto-refreshes every <strong>30 seconds</strong>. Both HOT and Graduated panels use the same card component with image, price, market cap, 1h volume and change.</p>
+    </div>
+
+    <div class="doc-section" id="sec-fourmeme">
+      <h1>Four.meme Agentic Skills</h1>
+      <p class="lead">Genguru integrates the full Four.meme API suite — auth, CDN upload, token creation, and market data — all proxied through FastAPI.</p>
+      <h2>API Base</h2>
+      <div class="code-block"><pre>https://four.meme/meme-api/v1</pre></div>
+      <h2>Endpoints</h2>
+      <div class="flow">
+        <div class="flow-step"><span class="flow-num">POST</span><code>/private/user/nonce/generate</code> — Get nonce for wallet signature auth</div>
+        <div class="flow-step"><span class="flow-num">POST</span><code>/private/user/login/dex</code> — Exchange signature for <code>accessToken</code></div>
+        <div class="flow-step"><span class="flow-num">POST</span><code>/private/token/upload</code> — Upload token logo to Four.meme CDN</div>
+        <div class="flow-step"><span class="flow-num">POST</span><code>/private/token/create</code> — Create token config → returns <code>createArg</code> + <code>signature</code></div>
+        <div class="flow-step"><span class="flow-num">GET</span><code>/public/config</code> — Fetch current BNB raise params</div>
+        <div class="flow-step"><span class="flow-num">POST</span><code>/public/token/ranking</code> — HOT / DEX token lists</div>
+      </div>
+      <h2>Why a Backend Proxy?</h2>
+      <p>Four.meme's API requires <code>origin: https://four.meme</code> headers. The FastAPI backend proxies all requests to bypass CORS restrictions, keeping API calls server-side and the frontend clean.</p>
+    </div>
+
+    <div class="doc-section" id="sec-wallet">
+      <h1>Wallet & Authentication</h1>
+      <p class="lead">MetaMask-based wallet connection with silent auto-reconnect and one-time signature flow.</p>
+      <h2>Connection Flow</h2>
+      <div class="flow">
+        <div class="flow-step"><span class="flow-num">1</span><strong>First visit</strong> — <code>eth_requestAccounts</code> → MetaMask popup → user approves</div>
+        <div class="flow-step"><span class="flow-num">2</span><strong>Signature</strong> — <code>personal_sign</code> proves ownership without gas cost</div>
+        <div class="flow-step"><span class="flow-num">3</span><strong>Saved</strong> — Address stored in <code>localStorage["meme-coach-wallet"]</code></div>
+        <div class="flow-step"><span class="flow-num">4</span><strong>Return visits</strong> — <code>eth_accounts</code> (zero-popup) silently restores connection on every page load</div>
+      </div>
+      <div class="callout"><div class="callout-icon">🔒</div><div>No private keys are ever sent to the backend. All signing happens locally in MetaMask. The backend only receives the wallet address as a user identifier.</div></div>
+    </div>
+
+    <div class="doc-section" id="sec-phases">
+      <h1>Phase System</h1>
+      <p class="lead">Genguru guides you through 4 sequential phases — from total beginner to seasoned meme coin developer. Each phase unlocks the next.</p>
+      <div class="callout"><div class="callout-icon">🔓</div><div>Phases unlock progressively. Your progress is saved on-chain via Unibase — come back days later and pick up exactly where you left off.</div></div>
+
+      <h2>Phase 1 — Launch Your First Coin (8 steps)</h2>
+      <div class="flow">
+        <div class="flow-step"><span class="flow-num">1</span><strong>Welcome</strong> — Meet Gengar and learn what Genguru is about</div>
+        <div class="flow-step"><span class="flow-num">2</span><strong>Connect Wallet</strong> — Link MetaMask to enable on-chain features</div>
+        <div class="flow-step"><span class="flow-num">3</span><strong>What is Four.meme?</strong> — Understand the platform you'll launch on</div>
+        <div class="flow-step"><span class="flow-num">4</span><strong>Bonding Curve Basics</strong> — Learn how price discovery works</div>
+        <div class="flow-step"><span class="flow-num">5</span><strong>Token Name & Symbol</strong> — Pick a memorable name and ticker</div>
+        <div class="flow-step"><span class="flow-num">6</span><strong>Token Description</strong> — Craft a compelling meme story</div>
+        <div class="flow-step"><span class="flow-num">7</span><strong>Upload Logo</strong> — Give your token a face</div>
+        <div class="flow-step"><span class="flow-num">8</span><strong>Launch!</strong> — Sign the on-chain transaction and go live</div>
+      </div>
+
+      <h2>Phase 2 — Build Your Community (8 steps)</h2>
+      <div class="flow">
+        <div class="flow-step"><span class="flow-num">1</span><strong>Join the Community</strong> — Connect with the Genguru Telegram</div>
+        <div class="flow-step"><span class="flow-num">2</span><strong>Twitter/X Strategy</strong> — Grow your token's social presence</div>
+        <div class="flow-step"><span class="flow-num">3</span><strong>Telegram Group</strong> — Set up your token's official group</div>
+        <div class="flow-step"><span class="flow-num">4</span><strong>Post Your First Shill</strong> — Announce your launch on-chain and social</div>
+        <div class="flow-step"><span class="flow-num">5</span><strong>Discord / Other Channels</strong> — Expand your community reach</div>
+        <div class="flow-step"><span class="flow-num">6</span><strong>Influencer Outreach</strong> — Identify and contact micro-influencers</div>
+        <div class="flow-step"><span class="flow-num">7</span><strong>Trending Strategies</strong> — Learn how to hit the Four.meme trending list</div>
+        <div class="flow-step"><span class="flow-num">8</span><strong>Community Milestones</strong> — Track holder count, volume, and momentum</div>
+      </div>
+
+      <h2>Phase 3 — Dev Skills (8 steps)</h2>
+      <div class="flow">
+        <div class="flow-step"><span class="flow-num">1</span><strong>Read On-Chain Data</strong> — Query holders, transactions, and contract events</div>
+        <div class="flow-step"><span class="flow-num">2</span><strong>Dev Wallet Strategy</strong> — Manage dev allocation and avoid red flags</div>
+        <div class="flow-step"><span class="flow-num">3</span><strong>Token Burn Events</strong> — Execute burns to drive price action and trust</div>
+        <div class="flow-step"><span class="flow-num">4</span><strong>Holder Rewards</strong> — Design airdrops, staking, or reflection mechanics</div>
+        <div class="flow-step"><span class="flow-num">5</span><strong>Add Utility</strong> — Give holders a reason to hold beyond speculation</div>
+        <div class="flow-step"><span class="flow-num">6</span><strong>Apply to CEX Listings</strong> — Submit to CoinGecko, CMC, and tier-2 exchanges</div>
+        <div class="flow-step"><span class="flow-num">7</span><strong>Build a Token Page</strong> — Create a landing page and link tree</div>
+        <div class="flow-step"><span class="flow-num">8</span><strong>Sustain the Hype Cycle</strong> — Keep momentum alive long-term</div>
+      </div>
+
+      <h2>Phase 4 — Graduation</h2>
+      <div class="callout green"><div class="callout-icon">🎓</div><div>Phase 4 is a special message from the Genguru team. You've completed all 24 steps and launched a real meme coin on BNB Chain. You are now a certified meme dev.</div></div>
+
+      <h2>Phase Expressions</h2>
+      <div class="grid">
+        <div class="grid-item"><div class="grid-icon">😐</div><div class="grid-label">Phase 1 & 2</div><div class="grid-desc">Gengar's default idle expression — calm, curious, watching</div></div>
+        <div class="grid-item"><div class="grid-icon">👀</div><div class="grid-label">Phase 3</div><div class="grid-desc">Wide eyes open, brows raised — focused dev mode</div></div>
+        <div class="grid-item"><div class="grid-icon">😄</div><div class="grid-label">Phase 4</div><div class="grid-desc">Smiling eyes, raised cheeks — pure celebration</div></div>
+        <div class="grid-item"><div class="grid-icon">🎉</div><div class="grid-label">Phase Complete</div><div class="grid-desc">6-second celebration animation: tongue, bounce, confetti</div></div>
+      </div>
+    </div>
+
+    <div class="doc-section" id="sec-bnb">
+      <h1>BNB Chain</h1>
+      <p class="lead">Genguru operates entirely on BNB Smart Chain — the backbone of Four.meme and the cheapest major EVM chain for meme coins.</p>
+      <h2>Why BNB Chain?</h2>
+      <div class="grid">
+        <div class="grid-item"><div class="grid-icon">⚡</div><div class="grid-label">~3s block time</div><div class="grid-desc">Transactions confirm in seconds</div></div>
+        <div class="grid-item"><div class="grid-icon">💸</div><div class="grid-label">~$0.05 gas</div><div class="grid-desc">Fraction of Ethereum costs</div></div>
+        <div class="grid-item"><div class="grid-icon">🏦</div><div class="grid-label">PancakeSwap</div><div class="grid-desc">Auto-listed on bonding curve graduation</div></div>
+        <div class="grid-item"><div class="grid-icon">👥</div><div class="grid-label">812K daily users</div><div class="grid-desc">Largest meme coin community on any chain</div></div>
+      </div>
+      <h2>On-Chain Interactions</h2>
+      <div class="flow">
+        <div class="flow-step"><span class="flow-num">READ</span><code>_launchFee()</code> — Reads current launch fee from Manager contract via <code>eth_call</code></div>
+        <div class="flow-step"><span class="flow-num">WRITE</span><code>createToken(createArg, sig)</code> — Deploys ERC-20 + seeds bonding curve in one tx</div>
+        <div class="flow-step"><span class="flow-num">EVENT</span><code>LiquidityAdded</code> — Emitted when token graduates and is listed on PancakeSwap</div>
+        <div class="flow-step"><span class="flow-num">MEMORY</span>Unibase Membase also runs on BSC Testnet — same ecosystem, native integration</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Gengar panel -->
+  <div id="gengar-panel">
+    <div id="gengar-bubble">Boo! Welcome to the docs! I'll explain everything 👻</div>
+    <canvas id="gengar-canvas" width="220" height="300"></canvas>
+  </div>
+
+</div>
+
+<script>
+  const sections = {
+    intro:        "Boo! Welcome to the docs! I'll explain everything 👻",
+    architecture: "Complex inside but I make it look easy! That's my superpower 💪",
+    gengar:       "That's me! I run on GPT-4o and I actually know my stuff 😤",
+    memory:       "I literally never forget you. Your chats live on BNB Chain forever 🔗",
+    launch:       "This is the most exciting part — launch a real token right here! 🚀",
+    market:       "I watch the market 24/7 so you don't have to. You're welcome 😎",
+    fourmeme:     "Four.meme is home. I know every endpoint by heart 🏠",
+    wallet:       "Your keys, your coins. I just help you use them safely 🔐",
+    bnb:          "BNB Chain is the fastest way to launch memes. Low fees, big energy! ⚡",
+    phases:       "24 steps, 4 phases. Complete them all and you're a certified meme dev! 🎓",
+  };
+
+  const bubble = document.getElementById('gengar-bubble');
+
+  function showSection(key) {
+    document.querySelectorAll('.doc-section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+    document.getElementById('sec-' + key).classList.add('active');
+    document.querySelector('[data-section="' + key + '"]').classList.add('active');
+    document.getElementById('content').scrollTop = 0;
+
+    const text = sections[key];
+    if (text) {
+      bubble.style.opacity = '0';
+      setTimeout(() => {
+        bubble.textContent = text;
+        bubble.style.opacity = '1';
+      }, 150);
+    }
+  }
+
+  document.querySelectorAll('.nav-link[data-section]').forEach(link => {
+    link.addEventListener('click', () => showSection(link.dataset.section));
+  });
+</script>
+
+<script src="/live2dcubismcore.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pixi.js@6.5.10/dist/browser/pixi.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pixi-live2d-display@0.4.0/dist/cubism4.min.js"></script>
+<script>
+  (function() {
+    try {
+      window.PIXI = PIXI;
+      PIXI.live2d.Live2DModel.registerTicker(PIXI.Ticker);
+
+      const canvas = document.getElementById('gengar-canvas');
+      const W = 220, H = 300;
+      canvas.width = W; canvas.height = H;
+
+      const app = new PIXI.Application({
+        view: canvas, width: W, height: H,
+        backgroundAlpha: 0, antialias: true,
+        resolution: Math.min(window.devicePixelRatio || 1, 2),
+        autoDensity: true,
+      });
+
+      PIXI.live2d.Live2DModel.from('/Gengar/Gengar.model3.json', { autoInteract: false }).then(function(model) {
+        const scale = Math.min(
+          (app.screen.width * 0.95) / model.width,
+          (app.screen.height * 0.95) / model.height
+        );
+        model.scale.set(scale);
+        model.anchor.set(0.5, 1);
+        model.x = app.screen.width * 0.55;
+        model.y = app.screen.height;
+        app.stage.addChild(model);
+
+        let t = 0;
+        app.ticker.add(function() {
+          t += 0.015;
+          model.scale.set(scale * (1 + Math.sin(t) * 0.012));
+        });
+
+        document.addEventListener('pointermove', function(e) {
+          const rect = canvas.getBoundingClientRect();
+          const cx = rect.left + rect.width * 0.5;
+          const cy = rect.top + rect.height * 0.5;
+          const dx = (e.clientX - cx) / (window.innerWidth * 0.5);
+          const dy = (e.clientY - cy) / (window.innerHeight * 0.5);
+          model.focus(
+            app.screen.width * 0.5 + dx * app.screen.width * 0.3,
+            app.screen.height * 0.4 + dy * app.screen.height * 0.2
+          );
+        });
+      }).catch(function(err) {
+        console.warn('[Docs] Live2D failed to load:', err);
+        canvas.style.display = 'none';
+      });
+    } catch(e) {
+      console.warn('[Docs] Live2D init error:', e);
+    }
+  })();
+</script>
+</body>
+</html>

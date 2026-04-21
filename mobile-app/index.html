@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <title>Genguru</title>
+    <script src="/live2dcubismcore.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="bg-canvas"></canvas>
+
+      <!-- Intro cinematic overlay -->
+      <div id="intro-overlay">
+        <div id="intro-glow"></div>
+        <div id="intro-canvas-wrap"></div>
+        <div id="intro-text-wrap">
+          <div id="intro-title"></div>
+          <div id="intro-subtitle">Your Meme Coin Coach</div>
+        </div>
+        <div id="intro-skip">tap to skip</div>
+      </div>
+
+      <!-- Profile button top-left -->
+      <button id="btn-progress">👻</button>
+
+      <!-- Profile / progress panel -->
+      <div id="progress-panel" class="hidden">
+        <div id="progress-panel-inner">
+
+          <!-- Avatar + level -->
+          <div id="pp-profile">
+            <div id="pp-avatar-wrap">
+              <div id="pp-avatar">👻</div>
+              <div id="pp-level-badge">LVL <span id="pp-level-num">0</span></div>
+            </div>
+            <div id="pp-profile-info">
+              <div id="pp-username">Anon Trader</div>
+              <div id="pp-level-title">Normie</div>
+            </div>
+            <button id="pp-close">✕</button>
+          </div>
+
+          <!-- XP bar -->
+          <div id="pp-xp-section">
+            <div id="pp-xp-labels">
+              <span id="pp-xp-label">XP to next level</span>
+              <span id="pp-xp-count"></span>
+            </div>
+            <div id="pp-xp-bar-wrap">
+              <div id="pp-xp-bar-fill"></div>
+            </div>
+          </div>
+
+          <!-- Lessons list -->
+          <div id="pp-lessons-label">LESSONS</div>
+          <div id="pp-lessons"></div>
+
+        </div>
+      </div>
+
+      <!-- Lesson complete overlay -->
+      <div id="lesson-complete-overlay" class="hidden">
+        <div id="lco-bg"></div>
+        <div id="lco-content">
+          <div id="lco-canvas-wrap"></div>
+          <div id="lco-badge">✓ LESSON COMPLETE</div>
+          <div id="lco-done-name"></div>
+          <div id="lco-divider">↓</div>
+          <div id="lco-next-label">UP NEXT</div>
+          <div id="lco-next-name"></div>
+          <button id="lco-continue">Start Next Lesson →</button>
+        </div>
+      </div>
+
+      <!-- Graduation overlay -->
+      <div id="graduation-overlay" class="hidden">
+        <div id="grad-bg"></div>
+        <div id="grad-content">
+          <div id="grad-canvas-wrap"></div>
+          <div id="grad-title">GRADUATED</div>
+          <div id="grad-stars">⭐ ⭐ ⭐ ⭐ ⭐ ⭐ ⭐ ⭐</div>
+          <div id="grad-subtitle">You've mastered the art of meme coins.</div>
+          <div id="grad-coming">More phases coming soon...</div>
+          <button id="grad-review-btn">📚 Review Lessons</button>
+        </div>
+      </div>
+
+      <!-- TOP: Gengar + speech bubble -->
+      <div id="gengar-area">
+        <div id="speech-bubble">
+          <div id="speech-text">Hey! I'm Genguru 👻</div>
+          <div class="bubble-tail"></div>
+        </div>
+        <canvas id="live2d-canvas"></canvas>
+      </div>
+
+      <!-- MIDDLE: step content -->
+      <div id="content-area">
+        <div id="step-header">
+          <div id="step-lesson-tag"></div>
+          <div id="step-tag">STEP <span id="step-num">1</span> / <span id="step-total">48</span></div>
+          <div id="step-title">Welcome</div>
+        </div>
+        <div id="step-scroll">
+          <div id="step-content"></div>
+        </div>
+      </div>
+
+      <!-- BOTTOM: nav + chat -->
+      <div id="bottom-bar">
+        <div id="phone-nav">
+          <button id="btn-prev" class="nav-btn" disabled>← Back</button>
+          <div id="step-dots"></div>
+          <button id="btn-next" class="nav-btn">Next →</button>
+        </div>
+        <div id="chat-bar">
+          <input id="chat-input" type="text" placeholder="Ask Genguru anything..." autocomplete="off" />
+          <button id="chat-send">⬆</button>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
